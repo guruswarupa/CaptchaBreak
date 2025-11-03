@@ -1,0 +1,91 @@
+Retrieving Digits from Images
+
+Abstract
+This project focuses on extracting digits from images using image preprocessing techniques and
+Optical Character Recognition (OCR). By combining OpenCV for image enhancement and Tesseract
+OCR for text detection, the system efficiently retrieves numeric data while filtering out alphabets and
+special characters. This approach is particularly useful for applications such as license plate
+recognition, automated form reading, and digitized record management.
+
+Introduction
+In many real-world scenarios, images contain both alphanumeric and symbolic content, but only
+digits are required for analysis or storage. For example, traffic systems often need only numeric
+details from license plates, and form-processing systems may require only ID numbers or codes. This
+project implements a simple yet effective solution that preprocesses images and applies OCR to
+retrieve digits accurately.
+
+Methodology
+1. Image Preprocessing
+• Convert image to grayscale to reduce complexity.
+• Apply bilateral filtering to remove noise while preserving edges.
+• Use binary thresholding to enhance the visibility of text.
+2. Text Recognition with OCR
+• Tesseract OCR is used in PSM 7 mode, treating the input as a single line of text.
+• This improves accuracy for license plates and digit-only regions.
+3. Digit Extraction
+• OCR output may contain alphabets and numbers.
+• Regular expressions (\d+) are applied to filter and retrieve only numeric values.
+
+Implementation
+The solution is implemented in Python using OpenCV, Pytesseract, and Regex. The system reads an
+image, preprocesses it, applies OCR, and outputs only the digits.
+
+Code
+# Install pytesseract and opencv
+!apt-get install -y tesseract-ocr
+!pip install pytesseract opencv-python
+
+import cv2
+import pytesseract
+import re
+import matplotlib.pyplot as plt
+
+# --- Step 1: Upload or provide path to your number plate image ---
+image_path = "digits.png" # replace with your own image
+
+# --- Step 2: Read the image ---
+img = cv2.imread(image_path)
+
+# Convert to grayscale
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# Optional: Denoise and threshold to enhance plate text
+gray = cv2.bilateralFilter(gray, 11, 17, 17)
+_, thresh = cv2.threshold(gray, 150, 255, cv2.THRESH_BINARY)
+
+# Show preprocessed image
+plt.imshow(thresh, cmap='gray')
+plt.axis('off')
+plt.show()
+
+# --- Step 3: OCR with Tesseract ---
+# psm 7 treats the image as a single line of text (good for plates)
+custom_config = r'--oem 3 --psm 7'
+
+text = pytesseract.image_to_string(thresh, config=custom_config)
+
+# --- Step 4: Extract only digits ---
+only_digits = ''.join(re.findall(r'\d+', text))
+
+print("Raw OCR Output :", text.strip())
+print("Digits Only :", only_digits)
+
+Results
+• Input: Image of a license plate (e.g., KA09MH1234).
+• Raw OCR Output: KA09MH1234.
+• Final Digits Extracted: 091234.
+
+The system successfully identifies and extracts digits even when alphabets are present,
+demonstrating its effectiveness in digit-focused recognition tasks.
+
+Applications
+• Vehicle license plate recognition (ANPR systems).
+• Utility meter digitization.
+• Automated form reading (banking, government).
+• Postal code extraction in logistics.
+
+Conclusion
+This project demonstrates that combining OpenCV preprocessing with Tesseract OCR provides a
+reliable way to extract digits from images. The approach is simple, efficient, and adaptable to
+multiple domains. Future improvements can include automatic region detection and real-time video
+processing for large-scale deployment.
